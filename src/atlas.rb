@@ -8,6 +8,7 @@ def build_atlas(output_path, build_dir, data)
   atlas_rows = [[]]
   x = 0
   y = 0
+  max_y = 0
 
   data.each do |k, glob|
     file_list = Dir.glob("#{glob[:path]}/*.png")
@@ -15,8 +16,6 @@ def build_atlas(output_path, build_dir, data)
     height = glob[:h]
 
     atlas_meta_hash[k] = { w: width, h: height }
-
-    max_y = 0
     file_list.each do |path|
       filename = File.basename(path, '.*')
 
@@ -25,7 +24,7 @@ def build_atlas(output_path, build_dir, data)
       x += width
       max_y = [max_y, height].max
 
-      next if x < 32_768
+      next if x < 8192
 
       x = 0
       y += max_y

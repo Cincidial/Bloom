@@ -4,6 +4,7 @@
 run_img_cmds = true
 ###################
 
+require 'securerandom'
 require 'json'
 require_relative 'schema'
 require_relative 'repo'
@@ -107,7 +108,7 @@ if run_img_cmds
   pids.each { |pid| Process.wait(pid) }
 
   # Build the sprite atlas
-  sprite_atlas_output = "#{output_directory_path}/sprite_atlas.png"
+  sprite_atlas_output = "#{output_directory_path}/sprite_atlas#{SecureRandom.uuid}.png"
   atlas_metadata_hash[:SpriteAtlas] = build_atlas(sprite_atlas_output, build_dir, sprite_atlas_build_data)
 end
 
