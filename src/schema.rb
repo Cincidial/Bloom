@@ -5,8 +5,6 @@ module Schema
   def self.build_schema(json_data)
     result = {}
     json_data.each do |k1, v1| # 'PBS' level
-      next if k1 == :Atlas # We don't need to schema the atlas as that schema is built in Bloom
-
       result[k1] = {}
       v1.each do |k2, v2| # 'Abilities' level
         view = result[k1][k2] = {}

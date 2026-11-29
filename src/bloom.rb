@@ -11,6 +11,7 @@ require_relative 'repo'
 require_relative 'pbs'
 require_relative 'rxdata'
 require_relative 'atlas'
+require_relative 'constants'
 
 usage_message = "Run with arguments: <path to the game repo> <output path (a 'BloomArtifacts' folder will be made here. No argument assumes the current directory)>"
 abort(usage_message) if ARGV.empty?
@@ -115,11 +116,14 @@ end
 ### Finalize the JSON output
 json = {
   PBS: pbs_data,
-  RxData: marshal_data,
-  Atlas: atlas_metadata_hash
+  RxData: marshal_data
 }
 schema = Schema.build_schema(json)
 json[:PBS] = Pbs.transform_many_type_values_to_array(pbs_data, schema[:PBS])
 json[:Schema] = Schema.build_schema(json)
+
+# Write stuff that shouldn't be in the schema
+json[:Atlas] = atlas_metadata_hash
+json[:Constants] = Constants.map_constants(repo_path)
 
 File.write("#{output_directory_path}/data.json", JSON.generate(json))
