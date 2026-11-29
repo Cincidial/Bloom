@@ -24,7 +24,7 @@ def build_atlas(output_path, build_dir, data)
       x += width
       max_y = [max_y, height].max
 
-      next if x < 8192
+      next if x < 32_768
 
       x = 0
       y += max_y

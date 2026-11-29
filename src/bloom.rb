@@ -56,7 +56,7 @@ if run_img_cmds
     Item: {
       repo_path: ['Graphics/Items'],
       path: "#{build_dir}/items",
-      clean_cmd: ['-resize {w}x{h} +repage'],
+      clean_cmd: ['-resize {w}x{h} +repage -background none -gravity center -extent {w}x{h}'],
       w: 48,
       h: 48
     },
