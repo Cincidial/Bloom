@@ -16,12 +16,13 @@ module Pbs
     result[:Dislikes] = parse_single_line_objects(["#{pbs_path}dislikes.txt"], %w[Key Description])
     result[:Likes] = parse_single_line_objects(["#{pbs_path}dislikes.txt"], %w[Key Description])
     result[:Traits] = parse_single_line_objects(["#{pbs_path}traits.txt"], %w[Key Description])
+    result[:Moves] = parse_multi_line_objects(["#{pbs_path}moves.txt", "#{pbs_path}moves_new.txt", "#{pbs_path}moves_primeval.txt"]) do |move, path|
+      move[:IsPrimeval] = true if path.include?('primeval')
+    end
     result[:Items] = parse_multi_line_objects(["#{pbs_path}items.txt", "#{pbs_path}items_machine.txt", "#{pbs_path}items_super.txt"]) do |item, path|
       item[:IsSuper] = true if path.include?('super')
       item.merge!(repo_data[:BagSlots][item['Pocket']]) if item.key?('Pocket')
-    end
-    result[:Moves] = parse_multi_line_objects(["#{pbs_path}moves.txt", "#{pbs_path}moves_new.txt", "#{pbs_path}moves_primeval.txt"]) do |move, path|
-      move[:IsPrimeval] = true if path.include?('primeval')
+      item[:SpriteID] = item.key?(:IsTM) && result[:Moves][item['Move']] ? "machine_#{result[:Moves][item['Move']]['Type']}" : item[:Key]
     end
     result[:Tribes] = parse_single_line_objects(["#{pbs_path}tribes.txt"], %w[Key Count Name Description]) do |tribe, _|
       tribe['Description'] = tribe['Description'].gsub(/\A"|"\Z/, '')
