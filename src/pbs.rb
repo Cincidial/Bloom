@@ -176,7 +176,7 @@ module Pbs
           obj.delete(:Key)
           obj = { Tables: [] }
         end
-        obj[:Key] = stripped_line[/\[(.*?)\]/, 1]
+        obj[:Key] = stripped_line[/\[(.*?)\]/, 1].to_i
       elsif line.start_with?('    ') # Encounter
         encounter = parse_single_line_obj(stripped_line, %w[Weight Mon_Form MinLvl MaxLvl])
         mon, form = encounter['Mon_Form'].split('_')

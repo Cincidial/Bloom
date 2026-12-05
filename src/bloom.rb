@@ -125,5 +125,6 @@ json[:Schema] = Schema.build_schema(json)
 # Write stuff that shouldn't be in the schema
 json[:Atlas] = atlas_metadata_hash
 json[:Constants] = Constants.map_constants(repo_path)
+json[:DataVersion] = SecureRandom.uuid
 
 File.write("#{output_directory_path}/data.json", JSON.generate(json))
