@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 ################### Switch to false when testing other stuff, because this takes some time to run
-run_img_cmds = true
+run_img_cmds = false
 ###################
 
 require 'securerandom'
@@ -30,7 +30,8 @@ repo_data = Repo.build_repo
 
 ### Process rxdata files
 marshal_data = RxData.marshal_all(rxdata_path)
-# pp marshal_data
+pp marshal_data[:UsedTiles]
+exit
 
 ### Process pbs files
 pbs_data = Pbs.build_pbs("#{repo_path}/PBS/", marshal_data, repo_data)
@@ -115,14 +116,14 @@ end
 
 ### Finalize the JSON output
 json = {
-  PBS: pbs_data,
-  RxData: marshal_data
+  PBS: pbs_data
 }
 schema = Schema.build_schema(json)
 json[:PBS] = Pbs.transform_many_type_values_to_array(pbs_data, schema[:PBS])
 json[:Schema] = Schema.build_schema(json)
 
 # Write stuff that shouldn't be in the schema
+json[:RxData] = marshal_data
 json[:Atlas] = atlas_metadata_hash
 json[:Constants] = Constants.map_constants(repo_path)
 json[:DataVersion] = SecureRandom.uuid
