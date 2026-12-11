@@ -68,16 +68,21 @@ module RxData
 
     tilestack_terrain_tags.each do |tileset_id, v|
       tileset = tilesets[tileset_id]
-      v.each_key do |k|
+      v.keys.each do |k|
         bot, mid, top = k.split(',').map(&:to_i)
-        v[k] = tileset.terrain_tags[bot - RxData::NORMAL_TILE_ID_START] if tileset.terrain_tags[bot - RxData::NORMAL_TILE_ID_START]&.positive?
-        v[k] = tileset.terrain_tags[mid - RxData::NORMAL_TILE_ID_START] if tileset.terrain_tags[mid - RxData::NORMAL_TILE_ID_START]&.positive?
-        v[k] = tileset.terrain_tags[top - RxData::NORMAL_TILE_ID_START] if tileset.terrain_tags[top - RxData::NORMAL_TILE_ID_START]&.positive?
+        huffman_key = stack_to_huffman[k]
+
+        v[huffman_key] = tileset.terrain_tags[bot - RxData::NORMAL_TILE_ID_START] if tileset.terrain_tags[bot - RxData::NORMAL_TILE_ID_START]&.positive?
+        v[huffman_key] = tileset.terrain_tags[mid - RxData::NORMAL_TILE_ID_START] if tileset.terrain_tags[mid - RxData::NORMAL_TILE_ID_START]&.positive?
+        v[huffman_key] = tileset.terrain_tags[top - RxData::NORMAL_TILE_ID_START] if tileset.terrain_tags[top - RxData::NORMAL_TILE_ID_START]&.positive?
+
+        v.delete(k)
       end
     end
 
     {
-      UsedTiles: used_tiles, # Tiles that should be mapped into the sprite atlas. Img = k - 384, Key = k
+      UsedTilesetFiles: used_tiles.keys.map { |k| { InputFile: tilesets[k]&.tileset_name, OutputPrefix: k.to_s } }.reject { |item| item[:InputFile].nil? || item[:InputFile].empty? },
+      UsedTiles: used_tiles, # Tiles that should be mapped into the sprite atlas. [tilesetid][key] Img = k - 384, Key = k
       Huffman: stack_to_huffman.invert, # Maps huffman key to the tilestack tile ids "bot,mid,top"
       TileStackTerrainTags: tilestack_terrain_tags, # Keyed by the tileset_id then by huffman, maps to terrain tag for that stack in that tileset
       Maps: maps
@@ -133,7 +138,7 @@ module RxData
         tilestack_freq[layers_key] += 1
 
         tilestack_terrain_tags[file_data.tileset_id] ||= {}
-        tilestack_terrain_tags[file_data.tileset_id][layers_key] ||= 0 # We don't have the tilesets yet potentially, so process later
+        tilestack_terrain_tags[file_data.tileset_id][layers_key] ||= 0 # We don't have the tilesets yet, so process later
 
         result[:Tiles].last.push(layers_key)
       end

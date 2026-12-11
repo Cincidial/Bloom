@@ -2,8 +2,6 @@
 
 # Data is a hash of {k: {path: "path/to/directory/to/glob", w: width, h: height}}
 def build_atlas(output_path, build_dir, data)
-  magick_config = 'MAGICK_CONFIGURE_PATH="image_magick_config/"' # This is relative to the caller
-
   atlas_meta_hash = { Artifact: File.basename(output_path) }
   atlas_rows = [[]]
   x = 0
@@ -35,8 +33,8 @@ def build_atlas(output_path, build_dir, data)
 
   atlas_temp_row_file_path = "#{build_dir}/atlas_temp_row.png"
   atlas_rows.each_with_index do |row, i|
-    `#{magick_config} convert #{row.join(' ')} -background none +append #{atlas_temp_row_file_path}`
-    `#{magick_config} convert #{i.zero? ? '' : output_path} #{atlas_temp_row_file_path} -background none -append #{output_path}`
+    `#{MAGICK_CONFIG} magick #{row.join(' ')} -background none +append #{atlas_temp_row_file_path}`
+    `#{MAGICK_CONFIG} magick #{i.zero? ? '' : output_path} #{atlas_temp_row_file_path} -background none -append #{output_path}`
   end
 
   atlas_meta_hash
