@@ -40,57 +40,57 @@ pbs_data = Pbs.build_pbs("#{repo_path}/PBS/", marshal_data, repo_data)
 atlas_metadata_hash = {}
 if run_img_cmds
   sprite_atlas_build_data = { # Anything with {---} will be replaced by the appropriate value
-    # Icon: {
-    #   repo_path: ['Graphics/Pokemon/Icons'],
-    #   path: "#{build_dir}/icons",
-    #   clean_cmd: ['-crop {w}x{h}+0+0 +repage'],
-    #   w: 64,
-    #   h: 64
-    # },
-    # Front: {
-    #   repo_path: ['Graphics/Pokemon/Front'],
-    #   path: "#{build_dir}/fronts",
-    #   clean_cmd: ['-resize {w}x{h} +repage'],
-    #   w: 160,
-    #   h: 160
-    # },
-    # Item: {
-    #   repo_path: ['Graphics/Items'],
-    #   path: "#{build_dir}/items",
-    #   clean_cmd: ['-resize {w}x{h} +repage -background none -gravity center -extent {w}x{h}'],
-    #   w: 48,
-    #   h: 48
-    # },
-    # Trainer: {
-    #   repo_path: ['Graphics/Trainers'],
-    #   path: "#{build_dir}/trainers",
-    #   clean_cmd: ['-resize {w}x{h} +repage'],
-    #   w: 160,
-    #   h: 160
-    # },
-    # Overworld: {
-    #   repo_path: ['Graphics/Characters', 'Graphics/Characters/Followers'],
-    #   path: "#{build_dir}/overworld",
-    #   clean_cmd: ['-resize 256x256 -crop {w}x{h}+0+0 +repage', '-resize 256x256 -crop {w}x{h}+0+0 +repage'],
-    #   w: 64,
-    #   h: 256 # Take the first vertical column so that we can use the directional sprites
-    # },
-    # MoveCategory: {
-    #   path: "#{build_dir}/move_categories",
-    #   clean_cmd: ["cp -r ./global_imgs/move_categories/ #{build_dir}/"],
-    #   w: 59,
-    #   h: 39
-    # },
-    # Type: {
-    #   path: "#{build_dir}/types",
-    #   clean_cmd: ["#{MAGICK_CONFIG} mogrify -path #{build_dir}/types -format png -resize {w}x{h} -background none ./global_imgs/types/pokemon-type-icons-main/icons/*.svg"],
-    #   w: 128,
-    #   h: 128
-    # },
+    Icon: {
+      repo_path: ['Graphics/Pokemon/Icons'],
+      path: "#{build_dir}/icons",
+      clean_cmd: ['-crop {w}x{h}+0+0 +repage'],
+      w: 64,
+      h: 64
+    },
+    Front: {
+      repo_path: ['Graphics/Pokemon/Front'],
+      path: "#{build_dir}/fronts",
+      clean_cmd: ['-resize {w}x{h} +repage'],
+      w: 160,
+      h: 160
+    },
+    Item: {
+      repo_path: ['Graphics/Items'],
+      path: "#{build_dir}/items",
+      clean_cmd: ['-resize {w}x{h} +repage -background none -gravity center -extent {w}x{h}'],
+      w: 48,
+      h: 48
+    },
+    Trainer: {
+      repo_path: ['Graphics/Trainers'],
+      path: "#{build_dir}/trainers",
+      clean_cmd: ['-resize {w}x{h} +repage'],
+      w: 160,
+      h: 160
+    },
+    Overworld: {
+      repo_path: ['Graphics/Characters', 'Graphics/Characters/Followers'],
+      path: "#{build_dir}/overworld",
+      clean_cmd: ['-resize 256x256 -crop {w}x{h}+0+0 +repage', '-resize 256x256 -crop {w}x{h}+0+0 +repage'],
+      w: 64,
+      h: 256 # Take the first vertical column so that we can use the directional sprites
+    },
+    MoveCategory: {
+      path: "#{build_dir}/move_categories",
+      clean_cmd: ["cp -r ./global_imgs/move_categories/ #{build_dir}/"],
+      w: 59,
+      h: 39
+    },
+    Type: {
+      path: "#{build_dir}/types",
+      clean_cmd: ["#{MAGICK_CONFIG} mogrify -path #{build_dir}/types -format png -resize {w}x{h} -background none ./global_imgs/types/pokemon-type-icons-main/icons/*.svg"],
+      w: 128,
+      h: 128
+    },
     Tileset: {
       path: "#{build_dir}/tiles",
       files: marshal_data[:UsedTilesetFiles],
-      clean_cmd: ["#{MAGICK_CONFIG} magick #{repo_path}/Graphics/Tilesets/{infile}.png -crop {w}x{h} +repage +adjoin \"#{build_dir}/tiles/{outprefix}_%d.png\""],
+      clean_cmd: ["#{MAGICK_CONFIG} magick #{repo_path}/Graphics/Tilesets/{infile}.png -crop {w}x{h} +repage +adjoin -scene #{RxData::NORMAL_TILE_ID_START} \"#{build_dir}/tiles/{outprefix}_%d.png\""],
       w: 32,
       h: 32
     }
@@ -129,11 +129,15 @@ if run_img_cmds
   pids.each { |pid| Process.wait(pid) }
 
   # Delete unused tiles before creating the atlas
-  tile_paths_to_delete = marshal_data[:UsedTiles]
-                         .keys.flat_map { |ts| marshal_data[:UsedTiles][ts].keys.map { |t| "#{ts}_#{t}" } }
-                         .map { |f| File.join(sprite_atlas_build_data[:Tiles][:path], f) }
-                         .select { |path| File.exist?(path) }
-  File.delete(*tile_paths_to_delete)
+  all_tile_files = Dir.entries(sprite_atlas_build_data[:Tileset][:path])
+  tile_files_to_delete = all_tile_files.select do |x|
+    next if ['.', '..'].include?(x)
+
+    tileset_id, tile_id = x.delete_suffix('.png').split('_').map(&:to_i)
+    !marshal_data[:UsedTiles].key?(tileset_id) || !marshal_data[:UsedTiles][tileset_id].key?(tile_id)
+  end
+  tile_files_to_delete_paths = tile_files_to_delete.map { |f| File.join(sprite_atlas_build_data[:Tileset][:path], f) }
+  File.delete(*tile_files_to_delete_paths)
 
   # Build the sprite atlas
   sprite_atlas_output = "#{output_directory_path}/sprite_atlas#{SecureRandom.uuid}.png"

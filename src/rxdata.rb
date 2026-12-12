@@ -82,7 +82,7 @@ module RxData
 
     {
       UsedTilesetFiles: used_tiles.keys.map { |k| { InputFile: tilesets[k]&.tileset_name, OutputPrefix: k.to_s } }.reject { |item| item[:InputFile].nil? || item[:InputFile].empty? },
-      UsedTiles: used_tiles, # Tiles that should be mapped into the sprite atlas. [tilesetid][key] Img = k - 384, Key = k
+      UsedTiles: used_tiles, # Tiles that should be mapped into the sprite atlas. [tilesetid][key] Img = (generate so the first index is = 384, thus = k), Key = k
       Huffman: stack_to_huffman.invert, # Maps huffman key to the tilestack tile ids "bot,mid,top"
       TileStackTerrainTags: tilestack_terrain_tags, # Keyed by the tileset_id then by huffman, maps to terrain tag for that stack in that tileset
       Maps: maps
